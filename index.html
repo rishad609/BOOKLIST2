@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমার বইয়ের ভুবন | Booklist & Reading Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 14px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { color: var(--text-muted); font-size: 0.88rem; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; margin-top: 2px; }
+
+    /* Controls & Filters */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="number"], input[type="url"], select, textarea {
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .search-input { flex: 1; min-width: 220px; }
+
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Books Grid */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+    }
+
+    .book-card:hover { transform: translateY(-3px); }
+
+    .book-top {
+      display: flex;
+      gap: 14px;
+      padding: 15px;
+    }
+
+    .book-cover-wrap {
+      width: 92px;
+      height: 136px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      padding: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .book-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .book-category-badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--primary);
+    }
+
+    .book-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .book-author {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      align-self: flex-start;
+    }
+
+    .status-to-read { background: rgba(100, 116, 139, 0.15); color: var(--text-muted); }
+    .status-reading { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .status-completed { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+    .stars { color: #f59e0b; font-size: 0.9rem; letter-spacing: 1px; margin-top: auto; }
+
+    .book-progress {
+      padding: 0 15px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+
+    .book-notes-preview {
+      margin: 0 15px 12px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      border-left: 3px solid var(--primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-actions {
+      margin-top: auto;
+      padding: 10px 15px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 0.88rem; font-weight: 600; }
+
+    .cover-fetch-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cover-preview-mini {
+      width: 48px;
+      height: 68px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .header-inner { flex-direction: column; align-items: stretch; }
+      .header-actions { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="logo">📚 আমার বইয়ের তালিকা</div>
+      <div class="header-actions">
+        <button class="btn-outline btn-sm" id="themeToggle" title="থিম পরিবর্তন">🌙 ডার্ক মোড</button>
+        <button class="btn-outline btn-sm" id="exportBtn" title="ব্যাকআপ ডাউনলোড">⬇️ ব্যাকআপ</button>
+        <label class="btn btn-outline btn-sm" style="margin:0;">
+          ⬆️ রিস্টোর <input type="file" id="importInput" accept=".json" hidden>
+        </label>
+        <button class="btn-primary" id="openAddModalBtn">+ নতুন বই যোগ করুন</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">মোট বই</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">পড়া শেষ হয়েছে</div>
+        <div class="stat-value" id="statCompleted" style="color: var(--success);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">বর্তমানে পড়ছি</div>
+        <div class="stat-value" id="statReading" style="color: var(--warning);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">পড়া বাকি</div>
+        <div class="stat-value" id="statToRead" style="color: var(--text-muted);">0</div>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter -->
+    <section class="controls-panel">
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 বইয়ের নাম বা লেখকের নাম দিয়ে খুঁজুন...">
+        <select id="statusFilter">
+          <option value="all">সব স্ট্যাটাস</option>
+          <option value="to-read">📌 পড়া বাকি</option>
+          <option value="reading">📖 পড়ছি</option>
+          <option value="completed">✅ পড়া শেষ</option>
+        </select>
+        <select id="sortBy">
+          <option value="newest">সর্বশেষ যোগ করা</option>
+          <option value="title">নাম অনুযায়ী (A-Z)</option>
+          <option value="rating">রেটিং অনুযায়ী</option>
+        </select>
+      </div>
+
+      <div class="category-tabs" id="categoryTabs"></div>
+    </section>
+
+    <!-- Books Grid -->
+    <section class="books-grid" id="booksGrid"></section>
+  </main>
+
+  <!-- Add / Edit Book Modal -->
+  <div class="modal-overlay" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">নতুন বই যোগ করুন</h2>
+        <button class="btn-outline btn-sm" id="closeModalBtn">✕</button>
+      </div>
+
+      <form id="bookForm">
+        <input type="hidden" id="bookId">
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="titleInput">বইয়ের নাম *</label>
+            <input type="text" id="titleInput" required placeholder="যেমন: Trading in the Zone বা Higher Engineering Mathematics">
+          </div>
+
+          <div class="form-group">
+            <label for="authorInput">লেখকের নাম *</label>
+            <input type="text" id="authorInput" required placeholder="যেমন: Mark Douglas">
+          </div>
+
+          <div class="form-group">
+            <label for="categorySelect">বিষয় (Category) *</label>
+            <div style="display:flex; gap:6px;">
+              <select id="categorySelect" style="flex:1;"></select>
+              <button type="button" class="btn-outline btn-sm" id="addCatBtn" title="নতুন বিষয় যোগ করুন">+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="statusInput">অবস্থা (Status)</label>
+            <select id="statusInput">
+              <option value="to-read">📌 পড়া বাকি (To Read)</option>
+              <option value="reading">📖 পড়ছি (Reading)</option>
+              <option value="completed">✅ পড়া শেষ (Completed)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ratingInput">রেটিং (১-৫)</label>
+            <select id="ratingInput">
+              <option value="0">রেটিং নেই</option>
+              <option value="5">⭐⭐⭐⭐⭐ (৫/৫)</option>
+              <option value="4">⭐⭐⭐⭐ (৪/৫)</option>
+              <option value="3">⭐⭐⭐ (৩/৫)</option>
+              <option value="2">⭐⭐ (২/৫)</option>
+              <option value="1">⭐ (১/৫)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="totalPagesInput">মোট পৃষ্ঠা</label>
+            <input type="number" id="totalPagesInput" min="0" placeholder="যেমন: 300">
+          </div>
+
+          <div class="form-group">
+            <label for="currentPageInput">পড়া হয়েছে (পৃষ্ঠা)</label>
+            <input type="number" id="currentPageInput" min="0" placeholder="যেমন: 120">
+          </div>
+
+          <div class="form-group full">
+            <label for="coverUrlInput">বইয়ের ছবি (খালি রাখলে সেভ করার সময় অটো খুঁজবে)</label>
+            <div class="cover-fetch-row">
+              <img id="coverPreview" class="cover-preview-mini" src="" alt="Preview" style="display:none;">
+              <input type="url" id="coverUrlInput" style="flex:1;" placeholder="অটো ছবি আনতে ডানপাশের বাটনে ক্লিক করুন...">
+              <button type="button" class="btn-outline btn-sm" id="fetchCoverBtn">🔍 অটো ছবি আনুন</button>
+            </div>
+            <small id="fetchStatus" style="color: var(--text-muted); font-size: 0.8rem;"></small>
+          </div>
+
+          <div class="form-group full">
+            <label for="notesInput">গুরুত্বপূর্ণ নোট / উক্তি / সারসংক্ষেপ</label>
+            <textarea id="notesInput" rows="3" placeholder="বইটি থেকে কী শিখলেন বা কেন পড়তে চান..."></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" class="btn-outline" id="cancelModalBtn">বাতিল</button>
+          <button type="submit" class="btn-primary" id="saveBookBtn">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'personal_booklist_data_v1';
+    const CAT_STORAGE_KEY = 'personal_booklist_cats_v1';
+    const THEME_KEY = 'personal_booklist_theme';
+
+    const DEFAULT_CATEGORIES = [
+      'Trading',
+      'গণিত (Mathematics)',
+      'বিজ্ঞান ও প্রযুক্তি',
+      'সাহিত্য ও উপন্যাস',
+      'আত্মউন্নয়ন'
+    ];
+
+    const SAMPLE_BOOKS = [
+      {
+        id: 'sample-1',
+        title: 'Trading in the Zone',
+        author: 'Mark Douglas',
+        category: 'Trading',
+        status: 'reading',
+        totalPages: 240,
+        currentPage: 110,
+        rating: 5,
+        coverUrl: 'https://books.google.com/books/content?id=1m75DwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api',
+        notes: 'ট্রেডিংয়ের ৮০% হলো সাইকোলজি এবং রিস্ক ম্যানেজমেন্ট। আবেগ নিয়ন্ত্রণই আসল সাফল্য।',
+        createdAt: Date.now() - 10000
+      },
+      {
+        id: 'sample-2',
+        title: 'The Joy of x',
+        author: 'Steven Strogatz',
+        category: 'গণিত (Mathematics)',
+        status: 'to-read',
+        totalPages: 336,
+        currentPage: 0,
+        rating: 0,
+        coverUrl: 'https://covers.openlibrary.org/b/id/7266589-M.jpg',
+        notes: 'গণিতের কঠিন বিষয়গুলো সহজ ও আনন্দদায়কভাবে বোঝার জন্য চমৎকার বই।',
+        createdAt: Date.now() - 5000
+      }
+    ];
+
+    let books = [];
+    let categories = [];
+    let activeCategory = 'all';
+
+    // DOM Elements
+    const booksGrid = document.getElementById('booksGrid');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const categorySelect = document.getElementById('categorySelect');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const sortBy = document.getElementById('sortBy');
+
+    const bookModal = document.getElementById('bookModal');
+    const bookForm = document.getElementById('bookForm');
+    const fetchCoverBtn = document.getElementById('fetchCoverBtn');
+    const fetchStatus = document.getElementById('fetchStatus');
+    const coverUrlInput = document.getElementById('coverUrlInput');
+    const coverPreview = document.getElementById('coverPreview');
+
+    // Initialize
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeToggle').textContent = '☀️ লাইট মোড';
+      }
+
+      const savedCats = localStorage.getItem(CAT_STORAGE_KEY);
+      categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+
+      const savedBooks = localStorage.getItem(STORAGE_KEY);
+      if (savedBooks) {
+        books = JSON.parse(savedBooks);
+      } else {
+        books = [...SAMPLE_BOOKS];
+        saveData();
+      }
+
+      renderCategories();
+      renderBooks();
+      updateStats();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(categories));
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Fetch Book Cover Automatically (Google Books + Open Library fallback)
+    async function fetchBookCover(title, author) {
+      if (!title.trim()) return '';
+      const query = `${title} ${author || ''}`.trim();
+
+      // 1. Try Google Books API
+      try {
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=3`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.items && data.items.length > 0) {
+            for (const item of data.items) {
+              const links = item.volumeInfo?.imageLinks;
+              if (links?.thumbnail || links?.smallThumbnail) {
+                return (links.thumbnail || links.smallThumbnail).replace('http://', 'https://');
+              }
+            }
+          }
+        }
+      } catch (e) { console.warn('Google Books fetch failed', e); }
+
+      // 2. Fallback to Open Library API
+      try {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=3`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.docs && data.docs.length > 0) {
+            const docWithCover = data.docs.find(d => d.cover_i);
+            if (docWithCover) {
+              return `https://covers.openlibrary.org/b/id/${docWithCover.cover_i}-M.jpg`;
+            }
+          }
+        }
+      } catch (e) { console.warn('Open Library fetch failed', e); }
+
+      return '';
+    }
+
+    // UI Renderers
+    function renderCategories() {
+      // Tabs
+      let tabsHtml = `<button class="cat-pill ${activeCategory === 'all' ? 'active' : ''}" data-cat="all">সব বিষয় (${books.length})</button>`;
+      categories.forEach(cat => {
+        const count = books.filter(b => b.category === cat).length;
+        tabsHtml += `<button class="cat-pill ${activeCategory === cat ? 'active' : ''}" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)} (${count})</button>`;
+      });
+      tabsHtml += `<button class="cat-pill" id="quickAddCatBtn" style="border-style:dashed;">+ নতুন বিষয়</button>`;
+      categoryTabs.innerHTML = tabsHtml;
+
+      // Select dropdown
+      categorySelect.innerHTML = categories
+        .map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`)
+        .join('');
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = books.length;
+      document.getElementById('statCompleted').textContent = books.filter(b => b.status === 'completed').length;
+      document.getElementById('statReading').textContent = books.filter(b => b.status === 'reading').length;
+      document.getElementById('statToRead').textContent = books.filter(b => b.status === 'to-read').length;
+    }
+
+    function renderBooks() {
+      const q = searchInput.value.trim().toLowerCase();
+      const st = statusFilter.value;
+      const sort = sortBy.value;
+
+      let filtered = books.filter(b => {
+        const matchCat = activeCategory === 'all' || b.category === activeCategory;
+        const matchStatus = st === 'all' || b.status === st;
+        const matchSearch = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      if (sort === 'newest') filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      else if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title));
+      else if (sort === 'rating') filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+
+      if (filtered.length === 0) {
+        booksGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>কোনো বই পাওয়া যায়নি 📖</h3>
+            <p style="margin-top:6px;">উপরের "+ নতুন বই যোগ করুন" বাটনে ক্লিক করে আপনার পছন্দের বই যোগ করুন।</p>
+          </div>`;
+        return;
+      }
+
+      const statusMap = {
+        'to-read': { label: '📌 পড়া বাকি', cls: 'status-to-read' },
+        'reading': { label: '📖 পড়ছি', cls: 'status-reading' },
+        'completed': { label: '✅ পড়া শেষ', cls: 'status-completed' }
+      };
+
+      booksGrid.innerHTML = filtered.map(b => {
+        const stInfo = statusMap[b.status] || statusMap['to-read'];
+        const total = Number(b.totalPages) || 0;
+        const current = b.status === 'completed' && total > 0 ? total : (Number(b.currentPage) || 0);
+        const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+        const stars = b.rating > 0 ? '★'.repeat(b.rating) + '☆'.repeat(5 - b.rating) : '';
+
+        return `
+          <article class="book-card">
+            <div class="book-top">
+              <div class="book-cover-wrap">
+                ${b.coverUrl
+                  ? `<img src="${escapeHTML(b.coverUrl)}" alt="${escapeHTML(b.title)}" onerror="this.style.display='none'; this.parentElement.textContent='${escapeHTML(b.title)}';">`
+                  : `<span>${escapeHTML(b.title)}</span>`}
+              </div>
+              <div class="book-info">
+                <span class="book-category-badge">${escapeHTML(b.category)}</span>
+                <div class="book-title">${escapeHTML(b.title)}</div>
+                <div class="book-author">✍️ ${escapeHTML(b.author)}</div>
+                <span class="status-badge ${stInfo.cls}">${stInfo.label}</span>
+                ${stars ? `<div class="stars">${stars}</div>` : ''}
+              </div>
+            </div>
+
+            ${total > 0 ? `
+              <div class="book-progress">
+                <div class="progress-meta">
+                  <span>পৃষ্ঠা: ${current} / ${total}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${b.notes ? `<div class="book-notes-preview">${escapeHTML(b.notes)}</div>` : ''}
+
+            <div class="book-actions">
+              <select class="btn-sm" style="padding:4px 8px; font-size:0.8rem;" onchange="quickStatusChange('${b.id}', this.value)">
+                <option value="to-read" ${b.status === 'to-read' ? 'selected' : ''}>পড়া বাকি</option>
+                <option value="reading" ${b.status === 'reading' ? 'selected' : ''}>পড়ছি</option>
+                <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>পড়া শেষ</option>
+              </select>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-outline btn-sm" onclick="editBook('${b.id}')">✏️ এডিট</button>
+                <button class="btn-danger btn-sm" onclick="deleteBook('${b.id}')">🗑️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Actions
+    function addCategoryPrompt() {
+      const name = prompt('নতুন বিষয়ের (Category) নাম লিখুন (যেমন: অর্থনীতি, প্রোগ্রামিং):');
+      if (name && name.trim()) {
+        const clean = name.trim();
+        if (!categories.includes(clean)) {
+          categories.push(clean);
+          saveData();
+          renderCategories();
+        }
+        categorySelect.value = clean;
+      }
+    }
+
+    window.quickStatusChange = function(id, newStatus) {
+      const book = books.find(b => b.id === id);
+      if (book) {
+        book.status = newStatus;
+        if (newStatus === 'completed' && book.totalPages > 0) {
+          book.currentPage = book.totalPages;
+        }
+        saveData();
+        renderBooks();
+        updateStats();
+      }
+    };
+
+    window.deleteBook = function(id) {
+      if (confirm('আপনি কি নিশ্চিতভাবে এই বইটি তালিকা থেকে মুছে ফেলতে চান?')) {
+        books = books.filter(b => b.id !== id);
+        saveData();
+        renderCategories();
+        renderBooks();
+        updateStats();
+      }
+    };
+
+    window.editBook = function(id) {
+      const b = books.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById('modalTitle').textContent = 'বইয়ের তথ্য আপডেট করুন';
+      document.getElementById('bookId').value = b.id;
+      document.getElementById('titleInput').value = b.title;
+      document.getElementById('authorInput').value = b.author;
+      if (!categories.includes(b.category)) {
+        categories.push(b.category);
+        renderCategories();
+      }
+      categorySelect.value = b.category;
+      document.getElementById('statusInput').value = b.status;
+      document.getElementById('ratingInput').value = b.rating || 0;
+      document.getElementById('totalPagesInput').value = b.totalPages || '';
+      document.getElementById('currentPageInput').value = b.currentPage || '';
+      coverUrlInput.value = b.coverUrl || '';
+      updateCoverPreview(b.coverUrl);
+      document.getElementById('notesInput').value = b.notes || '';
+      fetchStatus.textContent = '';
+      bookModal.classList.add('open');
+    };
+
+    function updateCoverPreview(url) {
+      if (url) {
+        coverPreview.src = url;
+        coverPreview.style.display = 'block';
+      } else {
+        coverPreview.style.display = 'none';
+      }
+    }
+
+    // Event Listeners
+    categoryTabs.addEventListener('click', e => {
+      if (e.target.id === 'quickAddCatBtn') {
+        addCategoryPrompt();
+        return;
+      }
+      const pill = e.target.closest('.cat-pill');
+      if (pill && pill.dataset.cat) {
+        activeCategory = pill.dataset.cat;
+        renderCategories();
+        renderBooks();
+      }
+    });
+
+    [searchInput, statusFilter, sortBy].forEach(el => {
+      el.addEventListener('input', renderBooks);
+      el.addEventListener('change', renderBooks);
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+      bookForm.reset();
+      document.getElementById('bookId').value = '';
+      document.getElementById('modalTitle').textContent = 'নতুন বই যোগ করুন';
+      if (activeCategory !== 'all') categorySelect.value = activeCategory;
+      updateCoverPreview('');
+      fetchStatus.textContent = '';
+      bookModal.classList.add('open');
+    });
+
+    const closeModal = () => bookModal.classList.remove('open');
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    document.getElementById('addCatBtn').addEventListener('click', addCategoryPrompt);
+
+    coverUrlInput.addEventListener('input', () => updateCoverPreview(coverUrlInput.value.trim()));
+
+    fetchCoverBtn.addEventListener('click', async () => {
+      const title = document.getElementById('titleInput').value.trim();
+      const author = document.getElementById('authorInput').value.trim();
+      if (!title) {
+        fetchStatus.textContent = 'আগে বইয়ের নাম লিখুন।';
+        return;
+      }
+      fetchCoverBtn.disabled = true;
+      fetchStatus.textContent = 'ছবি খোঁজা হচ্ছে...';
+      const url = await fetchBookCover(title, author);
+      fetchCoverBtn.disabled = false;
+      if (url) {
+        coverUrlInput.value = url;
+        updateCoverPreview(url);
+        fetchStatus.textContent = '✅ ছবি পাওয়া গেছে!';
+      } else {
+        fetchStatus.textContent = '⚠️ অটোমেটিক ছবি পাওয়া যায়নি (ডিফল্ট কভার ব্যবহৃত হবে বা নিজে লিংক দিন)।';
+      }
+    });
+
+    bookForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBookBtn');
+      const id = document.getElementById('bookId').value;
+      const title = document.getElementById('titleInput').value.trim();
+      const author = document.getElementById('authorInput').value.trim();
+      let coverUrl = coverUrlInput.value.trim();
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+      if (!coverUrl) {
+        coverUrl = await fetchBookCover(title, author);
+      }
+
+      const bookData = {
+        id: id || 'book-' + Date.now(),
+        title,
+        author,
+        category: categorySelect.value,
+        status: document.getElementById('statusInput').value,
+        rating: Number(document.getElementById('ratingInput').value) || 0,
+        totalPages: Number(document.getElementById('totalPagesInput').value) || 0,
+        currentPage: Number(document.getElementById('currentPageInput').value) || 0,
+        coverUrl,
+        notes: document.getElementById('notesInput').value.trim(),
+        createdAt: id ? (books.find(b => b.id === id)?.createdAt || Date.now()) : Date.now()
+      };
+
+      if (id) {
+        const idx = books.findIndex(b => b.id === id);
+        if (idx !== -1) books[idx] = bookData;
+      } else {
+        books.unshift(bookData);
+      }
+
+      saveData();
+      renderCategories();
+      renderBooks();
+      updateStats();
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'সংরক্ষণ করুন';
+      closeModal();
+    });
+
+    // Dark Mode Toggle
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      e.target.textContent = isDark ? '☀️ লাইট মোড' : '🌙 ডার্ক মোড';
+    });
+
+    // Backup Export & Import
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = { categories, books, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `my-booklist-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.books)) {
+            books = data.books;
+            if (Array.isArray(data.categories)) categories = data.categories;
+            saveData();
+            renderCategories();
+            renderBooks();
+            updateStats();
+            alert('সফলভাবে ব্যাকআপ রিস্টোর হয়েছে!');
+          } else {
+            alert('সঠিক ব্যাকআপ ফাইল নয়।');
+          }
+        } catch {
+          alert('ফাইলটি পড়া যায়নি।');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    init();
+  </script>
+</body>
+</html>
